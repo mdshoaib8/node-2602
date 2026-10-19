@@ -4,31 +4,30 @@ const { asyncHandler } = require('../utils/asyncHandler');
 const { sendEmail } = require('../helpers/sendEmail');
 const { v4: uuidv4 } = require('uuid');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
-const signUpController = asyncHandler((req, res) => {
+const signUpController = asyncHandler(async (req, res) => {
     const { username, email, password, age } = req.body;
 
-    bcrypt.hash(password, 10, async function (err, hash) {
-        if (err) {
-            apiResponse(res, 500, false, err.message || "Internal Server Error");
-        } else {
-            const otpCode = uuidv4().toString().substring(0, 4);
-            const otpExpirationTime = new Date(Date.now() + 1 * 60 * 1000);
-            const user = new UserModel({
-                username,
-                email,
-                password: hash,
-                age,
-                otp: otpCode,
-                otpExpires: otpExpirationTime
-            });
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-            await user.save();
-            await sendEmail(email, username, otpCode);
+    const otpCode = uuidv4().toString().substring(0, 4);
+    const otpExpirationTime = new Date(Date.now() + 1 * 60 * 1000);
 
-            apiResponse(res, 200, true, 'User signed up successfully. Please check your email for OTP.', { user: req.body });
-        }
+    const user = new UserModel({
+        username,
+        email,
+        password: hashedPassword,
+        age,
+        otp: otpCode,
+        otpExpires: otpExpirationTime
     });
+
+    await user.save();
+    await sendEmail(email, username, otpCode);
+
+    apiResponse(res, 200, true, 'User signed up successfully. Please check your email for OTP.', { user: req.body });
 });
 
 const verifyOtpController = asyncHandler(async (req, res) => {
@@ -83,4 +82,48 @@ const resendOtpController = asyncHandler(async (req, res) => {
     apiResponse(res, 200, true, 'A new OTP has been sent to your email.');
 });
 
-module.exports = { signUpController, verifyOtpController, resendOtpController };
+const signInController = asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return apiResponse(res, 400, false, 'Email and password are required');
+    }
+    const user = await UserModel.findOne({ email }).select("+password");
+    if (!user) {
+        return apiResponse(res, 404, false, 'Invalid email or password');
+    }
+    if (!user.isEmailVerified) {
+        return apiResponse(res, 403, false, 'Please verify your email first before logging in.');
+    }
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+        return apiResponse(res, 401, false, 'Invalid email or password');
+    }
+    jwt.sign(
+        { email: user.email, id: user._id, role: user.role },
+        process.env.privateKey,
+        { expiresIn: '1d' },
+        function (err, token) {
+            if (err) {
+                return apiResponse(res, 500, false, 'Token generation failed');
+            }
+            return apiResponse(res, 200, true, 'Signed in successfully!', {
+                user: {
+                    id: user._id,
+                    username: user.username,
+                    email: user.email,
+                    role: user.role,
+                    isActive: user.isActive,
+                    isEmailVerified: user.isEmailVerified,
+                },
+                token: token
+            });
+        }
+    );
+});
+
+module.exports = {
+    signUpController,
+    verifyOtpController,
+    resendOtpController,
+    signInController
+};

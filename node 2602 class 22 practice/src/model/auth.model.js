@@ -21,7 +21,8 @@ const userSchema = new mongoose.Schema(
         password: {
             type: String,
             required: [true, 'Password is required'],
-            minlength: [6, 'Password must be at least 6 characters long']
+            minlength: [6, 'Password must be at least 6 characters long'],
+            select: false
         },
         role: {
             type: String,
@@ -61,12 +62,3 @@ const User = mongoose.model('User', userSchema);
 
 // 4. Export the Model for use in other parts of the application
 module.exports = User;
-
-
-// sample input for testing
-// {
-//     "username": "john_doe",
-//     "email": "john.doe@example.com",
-//     "password": "123456",
-//     "age": 25
-// }
