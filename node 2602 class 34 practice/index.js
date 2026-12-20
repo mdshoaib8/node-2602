@@ -3,8 +3,18 @@ const multer = require('multer')
 const path = require('path')
 const fs = require('fs')
 const cloudinary = require('cloudinary').v2
+const run = require('./config/db')
+const { default: mongoose } = require('mongoose')
 
+// commit message: configure express app
 const app = express()
+
+// commit message: configure DNS servers
+const dns = require('node:dns');
+dns.setServers(['1.1.1.1', '8.8.8.8']);
+
+// commit message: run the MongoDB connection
+run()
 
 // commit message: configure cloudinary
 cloudinary.config({
@@ -46,28 +56,55 @@ const upload = multer({
     limits: { fileSize: 5 * 1024 * 1024 } // 5 MB limit
 })
 
+// commit message: create mongoose model
+const imageModel = mongoose.model('ImageModel', { image: String, public_id: String, local_filename: String })
+
 // commit message: create upload endpoint
 app.use('/uploads', express.static('uploads')) // serve static files from the uploads directory
-app.post('/upload-single', upload.single('image'), async(req, res) => {
-
+app.post('/upload-single', upload.single('image'), async (req, res) => {
     // console.log(req.file)
-
     if (!req.file) {
         return res.status(400).json({ error: 'No file uploaded' })
     }
     // commit message: upload the file to cloudinary
     const uploadResult = await cloudinary.uploader
         .upload(
-            req.file.path, {
-            public_id: 'shoes',
-        }
+            req.file.path
         )
         .catch((error) => {
             console.log(error);
         });
 
-    console.log(uploadResult);
+    // commit message: save the uploaded file URL to MongoDB
+    await imageModel.create({
+        image: uploadResult.url,
+        public_id: uploadResult.public_id,
+        local_filename: req.file.filename
+    });
+
+    // console.log(uploadResult);
     res.status(200).json({ message: 'File uploaded successfully', file: req.file })
+})
+
+// commit message: create delete endpoint
+app.delete('/delete/:id', async (req, res) => {
+    // commit message: delete the file from MongoDB
+    const { id } = req.params
+    const image = await imageModel.findOneAndDelete({ _id: id }, { new: true })
+    if (!image) {
+        return res.status(404).json({ error: 'Image not found' })
+    }
+
+    // commit message: delete the file from cloudinary
+    const result = await cloudinary.uploader.destroy(image.public_id)
+
+    // commit message: delete the file from local storage
+    const localPath = path.join(uploadDir, path.basename(image.local_filename || ''))
+    if (image.local_filename && fs.existsSync(localPath)) {
+        fs.unlinkSync(localPath)
+    }
+
+    res.status(200).json({ message: 'File deleted successfully!', result })
 })
 
 // commit message: create error handling middleware
