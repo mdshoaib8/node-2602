@@ -2,8 +2,16 @@ const express = require('express')
 const multer = require('multer')
 const path = require('path')
 const fs = require('fs')
+const cloudinary = require('cloudinary').v2
 
 const app = express()
+
+// commit message: configure cloudinary
+cloudinary.config({
+    cloud_name: 'k14xwnkr',
+    api_key: '417734518652621',
+    api_secret: 'WW4VMxJ753Jc4nM6OpCIfgRWF-4' // Click 'View API Keys' above to copy your API secret
+});
 
 // commit message: create uploads directory if it doesn't exist
 const uploadDir = './uploads'
@@ -39,12 +47,26 @@ const upload = multer({
 })
 
 // commit message: create upload endpoint
-app.use('/uploads', express.static('uploads'))
+app.use('/uploads', express.static('uploads')) // serve static files from the uploads directory
+app.post('/upload-single', upload.single('image'), async(req, res) => {
 
-app.post('/upload-single', upload.single('image'), (req, res) => {
+    // console.log(req.file)
+
     if (!req.file) {
         return res.status(400).json({ error: 'No file uploaded' })
     }
+    // commit message: upload the file to cloudinary
+    const uploadResult = await cloudinary.uploader
+        .upload(
+            req.file.path, {
+            public_id: 'shoes',
+        }
+        )
+        .catch((error) => {
+            console.log(error);
+        });
+
+    console.log(uploadResult);
     res.status(200).json({ message: 'File uploaded successfully', file: req.file })
 })
 
@@ -57,5 +79,3 @@ app.use((err, req, res, next) => {
 app.listen(3000, () => {
     console.log('Server Running: http://localhost:3000')
 })
-
-// ultimate commit message: set up a simple Express server with file upload functionality using multer, including error handling and static file serving for uploaded images.
