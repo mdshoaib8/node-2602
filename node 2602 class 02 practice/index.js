@@ -264,7 +264,7 @@ function callBack() {
 const createFolder = FileSystem.mkdir(folderName, callBack);
  */
 
-
+/* 
 const FileSystem = require("fs");
 const folderName = "one";
 
@@ -277,3 +277,17 @@ function callBack(err) {
 }
 
 FileSystem.mkdir(folderName, callBack);
+ */
+
+
+const fs = require('fs');
+const folderName = "two";
+const one = (err) => {
+    if (err) {
+        console.log("Error")
+    } else {
+        console.log('Folder Created Successfully.');
+    }
+};
+
+fs.mkdir(folderName, one);

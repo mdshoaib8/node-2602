@@ -27,7 +27,7 @@ router.post('/resend-otp', resendOtpController);
 router.post('/signin', signInController);
 
 // url: http://localhost:3000/api/auth/profile (Protected Route)
-// Key: Authorization, Value: Bearer token
+// Headers: (Key: Authorization, Value: Bearer <token>)
 router.get('/profile', verifyToken, (req, res) => {
     apiResponse(res, 200, true, 'Profile fetched successfully!', {
         user: req.user

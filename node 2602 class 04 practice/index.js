@@ -219,3 +219,33 @@ function displayQ1(name) {
 // Ask first question
 readlineInterface.question(q1, displayQ1); 
 */
+
+// Import readline module
+const readline = require('readline');
+// Create input/output configuration
+const sIO = {
+    input: process.stdin,
+    output: process.stdout
+};
+// Create readline interface
+const readlineInterface = readline.createInterface(sIO);
+// First question
+const q1 = "What is your name? ";
+// Function to handle name
+function displayQ1(name) {
+    console.log(`Hello, ${name}`);
+    // Second question
+    const q2 = "How old are you? ";
+    // Function to handle age
+    function displayQ2(age) {
+        console.log(
+            `In 5 years, you will be ${parseInt(age) + 5} years old.`
+        );
+        // Close readline after completing all questions
+        readlineInterface.close();
+    }
+    // Ask second question
+    readlineInterface.question(q2, displayQ2);
+}
+// Ask first question
+readlineInterface.question(q1, displayQ1);

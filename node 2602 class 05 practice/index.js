@@ -1,37 +1,24 @@
 // program - 1
 /* 
-// 1️⃣ Node.js-এর built-in http module import করছি
-const http = require('http'); // http একটি object
+const http = require('http');
+const port = 3000;
 
-
-// 2️⃣ Server কোন port-এ চলবে সেটা নির্ধারণ করছি
-const port = 1000; // portRange = 0 - 65,535
-
-
-// 3️⃣ একটি HTTP server তৈরি করছি
 const server = http.createServer((req, res) => {
-    // Client থেকে request আসলে এই code চলবে
     console.log('hello, world!');
-
 });
 
-
-// 4️⃣ Server-কে port 1000-এ চালু করছি
-// Server successfully চালু হলে callback function চলবে
 server.listen(port, () => {
-    // Server চালু হওয়ার confirmation terminal-এ দেখাবে
-    console.log(`Server is running at port: ${port}`);
+    console.log(`Server is running. url: http://localhost:${port}`);
 });
-
  */
+
 
 
 
 // program - 2
 /* 
 const http = require('http');
-
-const port = 2000;
+const port = 3000;
 
 const server = http.createServer((req, res) => {
     console.log('1 request is received.');
@@ -41,8 +28,8 @@ const server = http.createServer((req, res) => {
 server.listen(port, () => {
     console.log(`Server is running at port: ${port}`);
 })
-
  */
+
 
 // program - 3
 /* 
@@ -138,7 +125,7 @@ server.listen(port, () => {
 })
  */
 
-
+/* 
 // program - 6
 const http = require('http');
 const port = 2000;
@@ -155,3 +142,5 @@ const server = http.createServer((req, res) => {
 server.listen(port, () => {
     console.log(`Server is running at port: ${port}`);
 })
+
+ */

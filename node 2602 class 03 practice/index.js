@@ -267,3 +267,37 @@ writeStream.on('finish', () => {
 // WHAT IS query?
 
 // A query is a request for data or information from a database. It is typically written in a specific query language, such as SQL (Structured Query Language) for relational databases, and is used to retrieve, insert, update, or delete data stored in the database. Queries can be simple or complex, depending on the requirements of the application and the structure of the database.
+
+
+const fs = require('fs');
+
+const readFile = fs.createReadStream("one.txt", { 
+    encoding: 'utf8',
+    highWaterMark: 5 
+});
+const writeFile = fs.createWriteStream("two.txt");
+
+readFile.on('data', (chunk) => {
+    console.log('Chunk received:', chunk);
+    writeFile.write(chunk);
+});
+
+/* 
+readFile.on('end', () => {
+    console.log('Read stream ended.');
+    writeFile.end();
+});
+
+writeFile.on('finish', () => {
+    console.log('Write stream finished.');
+});
+ */
+
+
+
+
+
+
+
+
+
